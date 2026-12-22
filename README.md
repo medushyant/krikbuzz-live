@@ -11,3 +11,9 @@ The engine takes the last stored delivery and one outcome. This makes replay and
 ## Build log
 
 Codex helped draft the simulator and tests from the match requirements. Cricket arithmetic and prediction points are deterministic.
+
+## Run the match
+
+Run `npm start` to serve the API on port 3000. It opens a SQLite file and starts one delivery every 2.5 seconds. The demo match has id `demo`. For a live check run `npm run test:load -- http://127.0.0.1:3000` in another terminal.
+
+Use `.env.example` to configure a private `.env`. Without a model endpoint the app uses deterministic scorebook lines and basic chat filtering. With an OpenAI-compatible endpoint configured, run `npm run test:model` to exercise real inference. A local model server is available in `scripts/local_model.py`.
