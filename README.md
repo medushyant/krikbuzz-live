@@ -1,19 +1,79 @@
 # Krikbuzz Live
 
-A T10 match centre for following a simulated chase together. Mumbai Kites play Jaipur Suns, with a fresh fixture after every chase. Each ball has a permanent sequence number, including wides and no-balls.
+Follow a simulated T10 chase, call the next over and ask the scorekeeper a question. Mumbai Kites and Jaipur Suns play back-to-back fixtures in the `demo` match room. Every delivery has a permanent sequence number, including wides and no-balls.
 
-## Scoring engine
+![Desktop view with the score, ball-by-ball calls, predictions and match questions](docs/match.png)
 
-Use Node.js 24 or later. Run `npm ci` and `npm test`. The tests cover extras, strike rotation, prediction boundaries, an all-out innings and a chase won on a wide.
+[Phone view](docs/mobile.png) · [Architecture and trade-offs](ARCHITECTURE.md) · [Deployment](docs/DEPLOY.md) · [Test scenarios](docs/TESTING.md)
 
-The engine takes the last stored delivery and one outcome. This makes replay and recovery independent of a running timer. Overs are one-based in the prediction API. The scoreboard displays completed overs plus legal balls.
+## Local setup
 
-## Build log
+Use Node.js 24 or newer and npm. One process serves both the mobile client and API. The default address is [localhost on port 3000](http://127.0.0.1:3000).
 
-Codex helped draft the simulator and tests from the match requirements. Cricket arithmetic and prediction points are deterministic.
+```sh
+npm ci
+cp .env.example .env
+npm start
+```
 
-## Run the match
+Keep an existing private `.env` if you already configured one. SQLite is created under `data/`. The default configuration runs the game without credentials, using scorebook templates and a basic word filter. For **LLM features** choose one of the options below and restart Node.
 
-Run `npm start` to serve the API on port 3000. It opens a SQLite file and starts one delivery every 2.5 seconds. The demo match has id `demo`. For a live check run `npm run test:load -- http://127.0.0.1:3000` in another terminal.
+- Connect a model by setting `LLM_URL` to an OpenAI-compatible chat completions endpoint, `LLM_MODEL` to the model identifier and `LLM_API_KEY` in your private environment if required.
+- Run the optional [Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct) server locally. It uses Python 3.12 and downloads weights on first use. Run it in a separate terminal.
 
-Use `.env.example` to configure a private `.env`. Without a model endpoint the app uses deterministic scorebook lines and basic chat filtering. With an OpenAI-compatible endpoint configured, run `npm run test:model` to exercise real inference. A local model server is available in `scripts/local_model.py`.
+```sh
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r scripts/requirements.txt
+.venv/bin/python scripts/local_model.py
+```
+
+For the local server put these values in `.env`.
+
+```ini
+LLM_URL=http://127.0.0.1:8851/v1/chat/completions
+LLM_MODEL=Qwen/Qwen2.5-0.5B-Instruct
+```
+
+Run `npm run test:model` to check actual responses. A star on a ball marks a line selected by the model. The footer indicates the configured mode. The server can fall back per delivery.
+
+## Test logins
+
+- **Spectator** — Open the page in a private window. Scores, questions, standings and chat history work without registration.
+- **Fan** — Select **Sign in → Try as a demo fan**. This provisions a separate account and random password in the browser. To test repeat logins, use **Create an account** with a unique email and a password of at least eight characters. No inbox verification is required. Names and chat messages are public.
+- **Scorer** — Set a unique `ADMIN_PASSWORD` of at least 14 characters on your own server and restart it. Sign in as `admin@krikbuzz.invalid`. Only the scorer can advance a delivery with the simulate endpoint. Admin login is disabled by default. No privileged password is published.
+
+## Feature status
+
+| Capability | Implementation and limits |
+| --- | --- |
+| Accounts | Fan signup, login, revocable bearer sessions and server-side roles |
+| Ball feed | SQLite event log, legal overs, chase targets, strike, extras and a new ball every 2.5 seconds |
+| Realtime | WebSocket replay, deduplication and live fan-out. Local 50-client test included |
+| Predictions | One pick per fan per over, 10/3/0 scoring, live top 100 by total points |
+| Fan chat | Delivery to the room, five accepted messages per rolling ten seconds per user, abuse rejection and optional LLM moderation |
+| Match intelligence | LLM selects grounded commentary and responses. Unknown questions are refused. Recaps select three facts after an innings |
+| Product | Mobile layout, keyboard controls, filterable commentary, pause, live status and offline scorecard |
+| Multiple processes | Optional Redis relay between two processes sharing one local SQLite file |
+| Browser extras | Voice input on supported browsers. Wicket alerts while connected, with permission. Background Web Push is not implemented |
+
+### Checks
+
+```sh
+npm test
+npx playwright install chromium
+npm run test:ui
+npm run test:load -- http://127.0.0.1:3000
+npm run test:model
+```
+
+The last two commands need a running match server and a configured model respectively. Set `TEST_REDIS_URL` to an isolated Redis instance for the optional two-hub test. The load test uses synchronized clocks and should only be run against your own instance. See [the scenarios](docs/TESTING.md) for expected results.
+
+## AI usage log
+
+| Stage | Assistance | How it was checked |
+| --- | --- | --- |
+| Implementation | OpenAI Codex helped translate the brief into the simulator, storage, HTTP and WebSocket code, browser UI, tests and documentation. | Tests check ball arithmetic, replay order, role enforcement, scoring, rate limits and browser journeys. |
+| Runtime | Local Qwen ranks candidate commentary, answers and recap facts, and classifies chat. | A first direct-copy prompt failed on small-model output. The server now accepts bounded choices only. Tests feed it invented figures and check the stored score wins. |
+| Operational boundary | Code calculates all statistics, handles accounts, settles picks and orders events. | No model can write a score, run SQL, award points or change a role. |
+
+The teams, players, match engine and SVG stadium were created for this project. Inter and Barlow Condensed are served from their Fontsource packages. Dependency versions are in the lockfile. No external match feed is required.

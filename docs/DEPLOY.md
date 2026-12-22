@@ -1,0 +1,35 @@
+# Deploying the demo
+
+The web client, API and native WebSocket endpoint must share a public HTTPS origin. Use a long-running service with a writable, persistent local volume, TLS and support for HTTP upgrades on `/ws`. Leave one simulator process active. The executable starts automatically and reads the latest ball after a restart.
+
+## Single Node service with a model endpoint
+
+1. Build the root Dockerfile, or install Node.js 24 and run `npm ci --omit=dev`. The start command is `node src/server.js`. The platform must supply environment variables to that command.
+2. Set `HOST=0.0.0.0`, `NODE_ENV=production`, the platform's `PORT` and `DB_FILE=/var/data/demo.sqlite`. Mount the persistent volume at `/var/data`. The container runs as the Node user, so the directory must be writable by that user.
+3. Set `LLM_URL`, `LLM_MODEL` and any `LLM_API_KEY` in the host's secret settings. A paid API needs a budget check first. At a 2.5 second interval, commentary alone can make 34,560 requests daily. The self-hosted alternative below avoids per-call charges. Keep the model endpoint private or authenticated.
+4. Enable HTTPS and proxy both HTTP and WebSockets. Set `PROXY_HOPS` only for a known number of trusted proxy hops. Do not expose an untrusted forwarding path. Probe `GET /api/health`. Choose an idle timeout above the 20-second heartbeat.
+5. Optionally set a private `ADMIN_PASSWORD` for scorer testing. Avoid public admin credentials. Leave `REPLICA` false for a single server.
+
+## Docker Compose with local inference
+
+On a Linux host with Docker Compose and sufficient CPU, RAM and storage for the model, run the following from the repository root.
+
+```sh
+docker compose config --quiet
+docker compose up --build -d
+docker compose ps
+curl --fail http://127.0.0.1:3000/api/health
+```
+
+Compose starts a CPU model container and a Node container. On first boot the model downloads weights. The scorebook and model cache use separate named volumes. Only the match service binds a host port on loopback. Forward your public HTTPS domain to that port using a WebSocket-capable reverse proxy. Keep the unauthenticated model process on its private network. Avoid removing the volumes when updating.
+
+For a second WebSocket process on the same machine, configure the same absolute database path and private `REDIS_URL` for both. Set `REPLICA=true` and a different port only on the second. Use an isolated Redis deployment. Two independent disks will diverge.
+
+## Release checks
+
+- Open a new private window on a phone and desktop. Verify the page loads without a platform login, every delivery appears and a demo fan can join. Verify a stored ball includes `source: "model"` and ask a score question.
+- Run `npm run test:load -- https://your-host.example` against your own deployment. Check reconnect behavior and clock sync. Test the API routes below the same origin.
+- Restart the service. Check that the sequence continues and a test fan can sign in again. A fresh database means the volume is misconfigured.
+- Verify disk growth, logs, API quotas, uptime and certificate expiry through 31 January. At 34,560 balls per day, leave several GB for the database, indexes, backups and logs. Use SQLite's online backup mechanism and test restoration. Do not commit a database copy.
+
+No public deployment URL has been verified in this repository. The container definitions require a Docker build and smoke test on the target host.

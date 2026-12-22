@@ -1,0 +1,6 @@
+*
+!src/
+!public/
+!package*.json
+!scripts/requirements.txt
+!scripts/local_model.py

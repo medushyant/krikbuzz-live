@@ -1,0 +1,26 @@
+services:
+  match:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - scorebook:/var/data
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      PROXY_HOPS: ${PROXY_HOPS:-0}
+      LLM_URL: http://model:8851/v1/chat/completions
+      LLM_MODEL: Qwen/Qwen2.5-0.5B-Instruct
+    depends_on:
+      model:
+        condition: service_healthy
+  model:
+    build:
+      context: .
+      dockerfile: scripts/model.Dockerfile
+    restart: unless-stopped
+    volumes:
+      - weights:/cache
+volumes:
+  scorebook:
+  weights:
