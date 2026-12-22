@@ -82,6 +82,13 @@ export function storage(file) {
             bucket,
           )
       }
+      if (b.finished)
+        run(
+          'DELETE FROM picks WHERE fixture=? AND innings=? AND over>? AND points IS NULL',
+          b.fixture,
+          b.innings,
+          b.over,
+        )
       return b
     })
   }

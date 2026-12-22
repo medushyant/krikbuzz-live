@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#12204c" />
+    <meta
+      name="description"
+      content="Follow a simulated T10 cricket match, predict each over and ask questions about the current innings."
+    />
+    <title>Krikbuzz Live · Match centre</title>
+    <link rel="icon" href="/icon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to match</a>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <img width="36" height="36" src="/icon.svg" alt="" />Krikbuzz<span>Live</span>
+        </div>
+        <nav aria-label="Match">
+          <a class="active" href="#main"><i data-icon="radio"></i>Match centre</a
+          ><button data-open="leaders"><i data-icon="cup"></i>Leaderboard</button>
+        </nav>
+        <button class="primary" id="account">Sign in</button>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <section class="headline">
+        <h1>Match centre</h1>
+        <div id="connection" role="status">Connecting…</div>
+        <button class="icon alert" id="alerts" aria-label="Wicket alerts" title="Wicket alerts">
+          <i data-icon="bell"></i>
+        </button>
+      </section>
+      <div id="notice" role="status" hidden></div>
+      <section class="hero" aria-label="Live scoreboard">
+        <div class="sky">
+          <div class="eyebrow">
+            <span id="live">DEMO</span> T10 SERIES <b>·</b> <span id="fixture">SIMULATION</span>
+          </div>
+          <div id="teams" aria-live="off">
+            <div class="placeholder">Loading the scorecard…</div>
+          </div>
+          <p id="chase"></p>
+        </div>
+        <div class="strip">
+          <span class="label">This over</span>
+          <div id="over" aria-label="This over"></div>
+          <strong id="sum"></strong>
+          <div class="rates" id="rates"></div>
+        </div>
+      </section>
+      <div class="columns">
+        <section class="panel board">
+          <div class="tabs">
+            <button data-view="feed" aria-pressed="true">Commentary</button>
+            <button data-view="card" aria-pressed="false">Scorecard</button>
+            <button class="phone" data-open="leaders">Ranks</button>
+          </div>
+          <div id="feed">
+            <div class="toolbar">
+              <div class="filters">
+                <button aria-pressed="true" data-filter="all">All balls</button
+                ><button aria-pressed="false" data-filter="big">Boundaries</button
+                ><button aria-pressed="false" data-filter="out">Wickets</button>
+              </div>
+              <button id="pause" class="subtle"><i data-icon="pause"></i>Pause</button>
+            </div>
+            <div id="commentary"></div>
+          </div>
+          <div id="card" hidden></div>
+        </section>
+        <aside>
+          <section class="panel pick">
+            <div class="title">
+              <h2><i data-icon="target"></i>Predict the over</h2>
+              <button class="icon" data-open="rules" title="How to play" aria-label="How to play">
+                <i data-icon="info"></i>
+              </button>
+            </div>
+            <p id="prompt">Waiting for the next over…</p>
+            <div id="buckets">
+              <button data-bucket="0-5">0–5</button><button data-bucket="6-10">6–10</button
+              ><button data-bucket="11+">11+</button>
+            </div>
+            <div id="picked" role="status"></div>
+            <div class="rankline">
+              <span id="points">10 pts for a correct pick</span
+              ><button class="link" data-open="leaders"><i data-icon="cup"></i>Leaderboard</button>
+            </div>
+          </section>
+          <section class="panel community">
+            <div class="tabs">
+              <button data-view="ask" aria-pressed="true">
+                <i data-icon="star"></i>Ask the match</button
+              ><button data-view="chat" aria-pressed="false">
+                <i data-icon="chat"></i>Fan chat
+              </button>
+            </div>
+            <div id="ask">
+              <p id="ask-intro">
+                Ask about this innings. Answers come from the recorded deliveries.
+              </p>
+              <div class="suggestions">
+                <button>Who is the top scorer?</button><button>How many sixes?</button
+                ><button>What is the run rate?</button>
+              </div>
+              <div id="answers" role="log"></div>
+              <form id="question">
+                <label class="sr" for="query">Your match question</label
+                ><input id="query" required maxlength="250" placeholder="Ask a question…" /><button
+                  type="button"
+                  class="icon"
+                  id="voice"
+                  aria-label="Dictate question"
+                  title="Dictate question"
+                  hidden
+                >
+                  <i data-icon="mic"></i></button
+                ><button class="send" aria-label="Ask"><i data-icon="arrow"></i></button>
+              </form>
+            </div>
+            <div id="chat" hidden>
+              <div id="messages" role="log"></div>
+              <form id="post">
+                <label class="sr" for="message">Message</label
+                ><input
+                  id="message"
+                  required
+                  maxlength="280"
+                  placeholder="Join the conversation…"
+                /><button class="send" aria-label="Send message"><i data-icon="send"></i></button>
+              </form>
+              <div id="chat-note" role="status"></div>
+            </div>
+          </section>
+          <section class="panel summary" hidden>
+            <div class="title"><h2>Innings highlights</h2></div>
+            <div id="recap"></div>
+          </section>
+        </aside>
+      </div>
+      <footer>
+        Simulated T10 cricket <span>·</span> Fictional teams and players <span id="mode"></span>
+      </footer>
+    </main>
+    <dialog id="login">
+      <form id="auth">
+        <h2 id="auth-title">Sign in</h2>
+        <p>Save your predictions and join fan chat.</p>
+        <button id="try" type="button" class="link">Try as a demo fan</button>
+        <label id="name-label" hidden
+          >Display name<input id="name" maxlength="32" autocomplete="nickname"
+        /></label>
+        <label
+          >Email<input type="email" id="email" autocomplete="email" required maxlength="254"
+        /></label>
+        <label
+          >Password<input
+            id="password"
+            type="password"
+            autocomplete="current-password"
+            required
+            minlength="8"
+            maxlength="128"
+            placeholder="At least 8 characters"
+        /></label>
+        <p role="alert" class="error" id="auth-error"></p>
+        <button class="primary" id="submit-auth">Sign in</button
+        ><button class="link" type="button" id="toggle">Create an account</button>
+      </form>
+    </dialog>
+    <dialog id="profile">
+      <h2 id="fan-name"></h2>
+      <p id="fan-email"></p>
+      <button class="primary" id="logout">Sign out</button>
+    </dialog>
+    <dialog id="leaders">
+      <h2>Leaderboard</h2>
+      <p>Points across all demo matches.</p>
+      <div id="rows"></div>
+    </dialog>
+    <dialog id="rules">
+      <h2>How to play</h2>
+      <p>
+        Pick a run range before the next over starts. Your first choice is final. Even a wide closes
+        the window.
+      </p>
+      <p>
+        Earn 10 points for the right range, 3 for a neighbouring range and 0 otherwise. Extras
+        count. If the chase ends early, the final over is scored as played.
+      </p>
+    </dialog>
+  </body>
+</html>

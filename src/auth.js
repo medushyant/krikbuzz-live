@@ -35,8 +35,8 @@ export async function accounts(app, store, adminPassword) {
       ON CONFLICT(email) DO UPDATE SET hash=excluded.hash WHERE role='admin'`,
       await hash(adminPassword),
     )
-    store.run("DELETE FROM sessions WHERE uid IN (SELECT id FROM users WHERE role='admin')")
   }
+  store.run("DELETE FROM sessions WHERE uid IN (SELECT id FROM users WHERE role='admin')")
   const limit = rateLimit({
     windowMs: 60000,
     limit: 30,

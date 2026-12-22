@@ -175,6 +175,13 @@ export async function createMatch({
     if (replica) reject(409, 'Only the primary can advance the match.')
     res.json({ ball: tick() })
   })
+  for (const [name, path] of Object.entries({
+    inter: '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2',
+    score: '@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2',
+  }))
+    app.get('/fonts/' + name + '.woff2', (req, res) =>
+      res.sendFile(fileURLToPath(new URL('../node_modules/' + path, import.meta.url))),
+    )
   app.use(express.static(fileURLToPath(new URL('../public', import.meta.url))))
   app.use((req, res) => res.status(404).json({ error: 'Not found.' }))
   app.use((err, req, res, next) => {

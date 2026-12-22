@@ -41,5 +41,5 @@ class Chat(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    print("Serving", model_id, "on loopback port 8851", flush=True)
-    HTTPServer(("127.0.0.1", 8851), Chat).serve_forever()
+    print("Serving", model_id, "on port 8851", flush=True)
+    HTTPServer((os.getenv("MODEL_BIND", "127.0.0.1"), 8851), Chat).serve_forever()

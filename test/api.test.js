@@ -66,9 +66,10 @@ test('a pick is unique, locks on a wide, pays after six legal balls and survives
   assert.equal((await api(base + 'leaderboard')).leaderboard[0].played, 0)
   tick(1)
   assert.equal((await api(base + 'leaderboard')).leaderboard[0].points, 10)
+  const expected = store.last().seq + 1
   const second = await setup(t, { file })
   assert.equal((await second.api('me', null, token)).picks[0].points, 10)
-  assert.equal(second.tick(1).seq, store.last().seq)
+  assert.equal(second.tick(1).seq, expected)
 })
 test('chat fanout, moderation and the rolling message cap', async (t) => {
   const { api, subscribe, store } = await setup(t)

@@ -31,6 +31,7 @@ test('a chase can finish on a wide and the next fixture keeps its cursor', () =>
   b = bowl(b, 'Wd')
   assert.equal(b.finished, true)
   assert.equal(b.score.target, 1)
+  assert.deepEqual(b.score.firstInnings, { runs: 0, wickets: 0, overs: '10.0' })
   assert.equal(bowl(b, 1).seq, 62)
   assert.equal(bowl(b, 1).fixture, 2)
 })

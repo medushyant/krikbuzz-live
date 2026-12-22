@@ -66,6 +66,7 @@ export async function createHub(server, store, redisUrl) {
         .catch(() => console.warn('Redis event delayed'))
   }
   server.on('upgrade', (req, socket, head) => {
+    if (!URL.canParse(req.url, 'http://localhost')) return socket.destroy()
     const url = new URL(req.url, 'http://localhost')
     const since = cursor(url.searchParams.get('since') ?? String(store.last()?.seq ?? 0))
     if (

@@ -62,7 +62,14 @@ export function nextState(ball) {
   if (!ball) return fresh()
   if (ball.finished)
     return ball.innings === 1
-      ? fresh(ball.fixture, 2, ball.score.runs + 1)
+      ? {
+          ...fresh(ball.fixture, 2, ball.score.runs + 1),
+          firstInnings: {
+            runs: ball.score.runs,
+            wickets: ball.score.wickets,
+            overs: ball.score.overs,
+          },
+        }
       : fresh(ball.fixture + 1)
   return ball.score
 }

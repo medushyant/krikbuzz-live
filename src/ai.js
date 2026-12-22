@@ -32,6 +32,15 @@ function facts(balls) {
       s.overs +
       ' overs.',
     top: leader.name + ' leads this innings with ' + count(leader.runs, 'run') + '.',
+    balls: count(s.legalBalls, 'legal delivery', 'legal deliveries') + ' in this innings.',
+    boundaries:
+      count(
+        balls.filter((x) => x.batRuns === 4 || x.batRuns === 6).length,
+        'boundary',
+        'boundaries',
+      ) + ' in this innings.',
+    bowler: b.bowler + ' bowled the last delivery.',
+    batter: b.batter + ' faced the last delivery.',
     rate: 'The current run rate is ' + s.runRate.toFixed(2) + ' per over.',
     wickets:
       count(s.wickets, 'wicket') +
@@ -57,8 +66,12 @@ function facts(balls) {
 const intents = [
   [
     'top',
-    /^(?:who (?:is |has |has scored |scored )?(?:the )?(?:top scorer|highest (?:run )?scorer|most runs|leading (?:run )?scorer)|top scorer|leading run scorer)$/,
+    /^(?:who (?:is |has |has scored |scored )?(?:the )?(?:current )?(?:top scorer|highest (?:run )?scorer|most runs|leading (?:run )?scorer)|top scorer|leading run scorer)$/,
   ],
+  ['balls', /^(?:how many )?(?:legal )?(?:balls|deliveries)(?: (?:have been )?bowled)?$/],
+  ['boundaries', /^(?:how many )?boundaries(?: so far)?$/],
+  ['bowler', /^(?:who bowled (?:the )?last (?:ball|delivery)|last bowler)$/],
+  ['batter', /^(?:who faced (?:the )?last (?:ball|delivery)|last batter)$/],
   ['rate', /^(?:current )?(?:run rate|rr)$/],
   ['wickets', /^(?:how many )?wickets(?: (?:lost|down|have fallen|so far))?$/],
   ['last', /^(?:what happened (?:on |off )?(?:the )?)?last (?:ball|delivery)$/],
@@ -67,7 +80,10 @@ const intents = [
   ['fours', /^(?:how many )?(?:fours|4s)(?: so far)?$/],
   ['target', /^(?:target|(?:how many )?runs (?:needed|required)(?: to win)?)$/],
   ['extras', /^(?:how many )?extras$/],
-  ['score', /^(?:current |live |team )?(?:score|scorecard|score now|total)$/],
+  [
+    'score',
+    /^(?:(?:current |live |team )?(?:score|scorecard|score now|total)|how many runs(?: have been scored| so far)?)$/,
+  ],
 ]
 function route(question) {
   const q = question
@@ -163,10 +179,41 @@ export function assistant({ url, key, model, timeout = 4000 } = {}) {
         Nb: ['No-ball', 'Free hit next'],
       }
       const options = verbs[b.outcome].map(
-        (phrase) => phrase + '! ' + b.bowler + ' to ' + b.batter + '.',
+        (phrase) =>
+          phrase +
+          '! ' +
+          teams[b.innings - 1].code +
+          ' move to ' +
+          b.score.runs +
+          '/' +
+          b.score.wickets +
+          '.',
       )
+      if (b.outcome === 0)
+        options[2] =
+          'Nothing for ' +
+          b.batter +
+          ' here. The score stays at ' +
+          b.score.runs +
+          '/' +
+          b.score.wickets +
+          '.'
+      if (b.wicket)
+        options[2] =
+          'Stumps hit! ' +
+          b.batter +
+          ' is out, leaving ' +
+          teams[b.innings - 1].code +
+          ' at ' +
+          b.score.runs +
+          '/' +
+          b.score.wickets +
+          '.'
       options[0] = scoreLine(b)
       options[1] = b.bowler + ' to ' + b.batter + ' — ' + verbs[b.outcome][1].toLowerCase() + '.'
+      // Vary the ordering to reduce the small model's first-position bias.
+      const offset = b.seq % options.length
+      options.push(...options.splice(0, offset))
       return select(
         'Write a vivid, accurate one-line call for this cricket delivery.',
         { delivery: b.outcome, over: b.over, score: b.score.runs, wickets: b.score.wickets },
