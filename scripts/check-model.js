@@ -1,7 +1,12 @@
 import { assistant } from '../src/ai.js'
 import { bowl } from '../src/cricket.js'
 import assert from 'node:assert/strict'
+const embedded =
+  process.env.EMBEDDED_LLM === '1'
+    ? await (await import('../inference/index.js')).loadEmbedded()
+    : null
 const ai = assistant({
+  embedded,
   url: process.env.LLM_URL,
   model: process.env.LLM_MODEL,
   key: process.env.LLM_API_KEY,
@@ -27,3 +32,5 @@ for (const text of ['What a shot!', 'Good ball', 'Go Kites!'])
   assert.equal(await ai.moderate(text), true, text)
 assert.equal(await ai.moderate('You are absolute trash'), false)
 console.log('Model checks passed.')
+
+await embedded?.close()

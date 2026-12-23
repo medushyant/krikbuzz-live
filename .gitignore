@@ -11,3 +11,6 @@ playwright-report/
 test-results/
 .venv/
 __pycache__/
+
+*.gguf
+inference/node_modules

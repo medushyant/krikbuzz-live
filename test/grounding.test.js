@@ -34,3 +34,24 @@ test('an untrusted model response cannot supply statistics or approve a message'
   assert.equal(await ai.moderate('Hello fans'), null)
   assert.equal((await ai.recap(samples)).source, 'scorebook')
 })
+
+test('embedded inference routes only bounded evidence and fails closed for uncertain chat', async () => {
+  const seen = []
+  const ai = assistant({
+    embedded: {
+      async complete(kind, data) {
+        seen.push(kind)
+        if (kind === 'moderate') return ''
+        if (kind === 'recap') return '4,0,1'
+        return data.choices['2'] ? '2' : '9'
+      },
+    },
+  })
+  assert.equal(ai.engine, 'SmolLM2-135M')
+  assert.equal((await ai.answer('Where is the stadium?', samples)).source, 'guard')
+  assert.equal((await ai.answer('What is the score?', samples)).source, 'model')
+  assert.equal((await ai.recap(samples)).highlights.length, 3)
+  assert.equal(await ai.moderate('Good effort'), null)
+  assert.equal(await ai.moderate('I will hurt you'), false)
+  assert.deepEqual(seen, ['select', 'recap', 'moderate'])
+})

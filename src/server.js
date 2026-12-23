@@ -84,6 +84,7 @@ export async function createMatch({
       ageMs,
       replica,
       modelConfigured: Boolean(ai.configured),
+      engine: ai.engine,
     })
   })
   app.get('/api/matches', (req, res) => {
@@ -225,10 +226,20 @@ export async function createMatch({
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const env = process.env
+  let embedded
+  if (env.EMBEDDED_LLM === '1' && !(env.LLM_URL && env.LLM_MODEL)) {
+    try {
+      const { loadEmbedded } = await import('../inference/index.js')
+      embedded = await loadEmbedded()
+      console.log('Loaded SmolLM2 on CPU')
+    } catch (e) {
+      console.warn('Starting in scorebook mode. Embedded inference unavailable:', e.message)
+    }
+  }
   const service = await createMatch({
     file: env.DB_FILE || 'data/demo.sqlite',
     adminPassword: env.ADMIN_PASSWORD,
-    ai: assistant({ url: env.LLM_URL, key: env.LLM_API_KEY, model: env.LLM_MODEL }),
+    ai: assistant({ url: env.LLM_URL, key: env.LLM_API_KEY, model: env.LLM_MODEL, embedded }),
     proxyHops: Number(env.PROXY_HOPS || 0),
     redisUrl: env.REDIS_URL,
     replica: env.REPLICA === 'true',
@@ -237,5 +248,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   service.server.listen(port, env.HOST || '127.0.0.1', () =>
     console.log('Krikbuzz listening on port ' + port),
   )
-  for (const sig of ['SIGINT', 'SIGTERM']) process.once(sig, () => service.close())
+  for (const sig of ['SIGINT', 'SIGTERM'])
+    process.once(sig, async () => {
+      await service.close()
+      await embedded?.close()
+    })
 }

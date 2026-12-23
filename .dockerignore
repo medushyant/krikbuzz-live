@@ -4,3 +4,7 @@
 !package*.json
 !scripts/requirements.txt
 !scripts/local_model.py
+
+!inference/
+inference/node_modules/
+inference/*.gguf
