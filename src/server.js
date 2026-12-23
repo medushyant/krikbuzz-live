@@ -240,7 +240,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     file: env.DB_FILE || 'data/demo.sqlite',
     adminPassword: env.ADMIN_PASSWORD,
     ai: assistant({ url: env.LLM_URL, key: env.LLM_API_KEY, model: env.LLM_MODEL, embedded }),
-    proxyHops: Number(env.PROXY_HOPS || 0),
+    proxyHops: Number(env.PROXY_HOPS || (env.RENDER_EXTERNAL_HOSTNAME ? 1 : 0)),
     redisUrl: env.REDIS_URL,
     replica: env.REPLICA === 'true',
   })

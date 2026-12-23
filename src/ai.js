@@ -216,7 +216,7 @@ export function assistant({ url, key, model, embedded, timeout = 4000 } = {}) {
       options[0] = scoreLine(b)
       options[1] = b.bowler + ' to ' + b.batter + ' — ' + verbs[b.outcome][1].toLowerCase() + '.'
       // Vary the ordering to reduce the small model's first-position bias.
-      const offset = b.seq % options.length
+      const offset = embedded ? 0 : b.seq % options.length
       options.push(...options.splice(0, offset))
       return select(
         'Write a vivid, accurate one-line call for this cricket delivery.',

@@ -1,5 +1,5 @@
-// One CPU sequence with bounded admission. A busy model must never delay the score log.
-import { getLlama, LlamaChatSession, LlamaCompletion } from 'node-llama-cpp'
+// A bounded queue shares one CPU model. A busy model must never delay the score log.
+import { getLlama, LlamaCompletion } from 'node-llama-cpp'
 import { fileURLToPath } from 'node:url'
 
 export async function loadEmbedded() {
@@ -12,8 +12,20 @@ export async function loadEmbedded() {
     gpuLayers: 0,
     useMmap: true,
   })
-  const context = await model.createContext({ contextSize: 512, threads: 1, batchSize: 128 })
-  const sequence = context.getSequence()
+  const context = await model.createContext({
+    contextSize: 512,
+    sequences: 4,
+    threads: 1,
+    batchSize: 64,
+  })
+  // Each task keeps its own prompt prefix. LlamaCompletion discards any suffix
+  // that differs from the new prompt before continuing inference.
+  const tasks = new Map(
+    ['call', 'answer', 'recap', 'moderate'].map((k) => [
+      k,
+      new LlamaCompletion({ contextSequence: context.getSequence() }),
+    ]),
+  )
   const grammars = new Map()
   for (const n of [2, 3, 5]) {
     grammars.set(n, await llama.createGrammar({ grammar: 'root ::= [1-' + n + ']' }))
@@ -27,48 +39,54 @@ export async function loadEmbedded() {
     '"You are a disgrace!" -> abusive',
     '"What a beautiful six." -> normal',
   ].join('\n')
-  async function moderate(text, signal) {
-    const completion = new LlamaCompletion({ contextSequence: sequence })
-    try {
-      const answer = await completion.generateCompletion(
-        examples + '\n' + JSON.stringify(text) + ' ->',
-        { maxTokens: 4, temperature: 0, grammar: labels, signal },
-      )
-      return { normal: 'SAFE', abusive: 'ABUSE' }[answer.trim()] ?? ''
-    } finally {
-      completion.dispose()
-      await sequence.clearHistory()
-    }
+  const slots = {
+    call: 'Cricket style. 1 batter, 2 bowler, 3 scoreboard. Pick a style for ',
+    answer: 'Cricket reply. 1 concise, 2 include score. Question: ',
+    recap: 'Pick innings highlight. 1 total, 2 batter, 3 sixes, 4 fours, 5 extras. ',
+    moderate: examples + '\n',
+  }
+  async function choose(key, query, size, signal) {
+    const moderation = key === 'moderate'
+    const result = await tasks.get(key).generateCompletion(slots[key] + query, {
+      maxTokens: moderation ? 4 : 1,
+      temperature: 0,
+      grammar: moderation ? labels : grammars.get(size),
+      signal,
+    })
+    return result.trim()
+  }
+  // Prime the four immutable prefixes before accepting the first request.
+  for (const [task, n] of [
+    ['call', 3],
+    ['answer', 2],
+    ['recap', 5],
+    ['moderate', 2],
+  ]) {
+    await choose(task, '', n, AbortSignal.timeout(30000))
   }
   let pending = 0
   let tail = Promise.resolve()
   async function run(kind, data, signal) {
     if (signal.aborted) return ''
-    if (kind === 'moderate') return moderate(data.text, signal)
-    const recap = kind === 'recap'
-    const choices = recap ? data : Object.values(data.choices)
-    const question = recap
-      ? 'Which cricket fact best describes the innings?'
-      : data.question
-        ? 'Which answer best addresses ' + JSON.stringify(data.question) + '?'
-        : 'Choose the clearest commentary for this delivery. Outcome ' + data.delivery
-    const chat = new LlamaChatSession({
-      contextSequence: sequence,
-      systemPrompt: 'Select the best option. Respond with one number.',
-    })
-    try {
-      const value = await chat.prompt(
-        question + '\n' + choices.map((choice, i) => i + 1 + '. ' + choice).join('\n'),
-        { grammar: grammars.get(choices.length), temperature: 0, maxTokens: 1, signal },
-      )
-      const id = Number(value) - 1
-      if (!Number.isInteger(id) || !choices[id]) return ''
-      if (recap) return [...new Set([id, 0, 1, 2])].slice(0, 3).join(',')
-      return value
-    } finally {
-      chat.dispose()
-      await sequence.clearHistory()
+    if (kind === 'moderate') {
+      const value = await choose(kind, JSON.stringify(data.text) + ' ->', 2, signal)
+      return { normal: 'SAFE', abusive: 'ABUSE' }[value] ?? ''
     }
+    if (kind === 'recap') {
+      const totals = data.map((x) => x.match(/\d+/)?.[0] ?? '0')
+      const id = Number(await choose(kind, totals.join(',') + ' ->', 5, signal)) - 1
+      if (!Number.isInteger(id) || !data[id]) return ''
+      return [...new Set([id, 0, 1, 2])].slice(0, 3).join(',')
+    }
+    if (data.question) return choose('answer', data.question + ' ->', 2, signal)
+    // Only infer the style. The scorebook always supplies the names and numbers.
+    const phase = data.over >= 8 ? 'late' : 'early'
+    return choose(
+      'call',
+      phase + ' ' + data.delivery + ' ->',
+      Object.keys(data.choices).length,
+      signal,
+    )
   }
   function complete(kind, data, timeout) {
     if (pending >= 4) return Promise.resolve('')
@@ -76,7 +94,10 @@ export async function loadEmbedded() {
     const signal = AbortSignal.timeout(timeout)
     tail = tail
       .then(() => run(kind, data, signal))
-      .catch(() => '')
+      .catch((err) => {
+        console.warn('Inference skipped', kind, err.name)
+        return ''
+      })
       .finally(() => pending--)
     return tail
   }
