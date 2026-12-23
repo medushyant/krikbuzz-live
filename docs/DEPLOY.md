@@ -33,3 +33,7 @@ For a second WebSocket process on the same machine, configure the same absolute 
 - Verify disk growth, logs, API quotas, uptime and certificate expiry through 31 January. At 34,560 balls per day, leave several GB for the database, indexes, backups and logs. Use SQLite's online backup mechanism and test restoration. Do not commit a database copy.
 
 No public deployment URL has been verified in this repository. The container definitions require a Docker build and smoke test on the target host.
+
+## Distinguish a running server from a moving match
+
+Use `/api/health` for process liveness. The separate `/api/ready` endpoint reports the latest sequence, age in milliseconds, replica flag and model configuration flag. It returns HTTP 503 before the first score is stored or after the larger of 15 seconds and four scoring intervals without a ball. A fresh delivery restores HTTP 200. A configured model may still be unavailable, so check a completed commentary line separately.

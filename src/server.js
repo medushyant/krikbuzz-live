@@ -73,6 +73,19 @@ export async function createMatch({
   if (!store.last() && !replica) tick()
   const timer = interval && !replica && setInterval(() => tick(), interval)
   app.get('/api/health', (req, res) => res.json({ status: 'ok' }))
+  // Process liveness alone cannot detect a stuck scorer or an empty replica.
+  app.get('/api/ready', (req, res) => {
+    const last = store.last()
+    const ageMs = last ? Math.max(0, Date.now() - last.ts) : null
+    const ready = last && ageMs <= Math.max(15000, interval * 4)
+    res.status(ready ? 200 : 503).json({
+      status: ready ? 'ready' : 'waiting',
+      seq: last?.seq ?? 0,
+      ageMs,
+      replica,
+      modelConfigured: Boolean(ai.configured),
+    })
+  })
   app.get('/api/matches', (req, res) => {
     const last = store.last()
     if (!last) reject(503, 'Waiting for scorer.')

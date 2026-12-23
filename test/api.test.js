@@ -128,3 +128,20 @@ test('the score stream does not wait for the model, and unsupported questions ar
   })
   assert.equal(slow.tick(6).seq, 2)
 })
+
+test('readiness detects a stale scorer and recovers on the next real delivery', async (t) => {
+  const { api, store, tick } = await setup(t)
+  const first = await api('ready')
+  assert.equal(first.status, 'ready')
+  assert.equal(first.seq, 1)
+  const last = store.last()
+  store.run(
+    'UPDATE balls SET payload=? WHERE seq=?',
+    JSON.stringify({ ...last, ts: Date.now() - 60000 }),
+    last.seq,
+  )
+  assert.equal((await api('ready', null, null, 503)).status, 'waiting')
+  assert.equal((await api('health')).status, 'ok')
+  tick(1)
+  assert.equal((await api('ready')).seq, 2)
+})
