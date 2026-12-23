@@ -1,10 +1,18 @@
 # Krikbuzz Live
 
+[Watch a live match](https://krikbuzz-live-u7qq.onrender.com) · [Scorer readiness](https://krikbuzz-live-u7qq.onrender.com/api/ready) · [Public test results](docs/TESTING.md#public-check-on-23-december-2026)
+
 Follow a simulated T10 chase, call the next over and ask the scorekeeper a question. Mumbai Kites and Jaipur Suns play back-to-back fixtures in the `demo` match room. Every delivery has a permanent sequence number, including wides and no-balls.
 
 ![Desktop view with the score, ball-by-ball calls, predictions and match questions](docs/match.png)
 
 [Phone view](docs/mobile.png) · [Architecture and trade-offs](ARCHITECTURE.md) · [Deployment](docs/DEPLOY.md) · [Test scenarios](docs/TESTING.md)
+
+## Hosted demo
+
+The Linux container runs [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) on CPU with [quantized weights](https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF). It selects a commentary style, chooses how much score context to include in replies, prioritizes an innings highlight and classifies chat. Cricket arithmetic and access control stay in application code. During an inference timeout the feed keeps moving with a scorebook line.
+
+The [free Render service](https://render.com/docs/free) can take time to wake. It has temporary storage. Matches, accounts and predictions reset after a cold start or redeployment. Use the demo fan or fictional test details.
 
 ## Local setup
 
@@ -18,6 +26,7 @@ npm start
 
 Keep an existing private `.env` if you already configured one. SQLite is created under `data/`. The default configuration runs the game without credentials, using scorebook templates and a basic word filter. For **LLM features** choose one of the options below and restart Node.
 
+- For the same embedded model on Linux x64 with glibc, use the Dockerfile or run the [embedded setup](docs/DEPLOY.md#embedded-cpu-model).
 - Connect a model by setting `LLM_URL` to an OpenAI-compatible chat completions endpoint, `LLM_MODEL` to the model identifier and `LLM_API_KEY` in your private environment if required.
 - Run the optional [Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct) server locally. It uses Python 3.12 and downloads weights on first use. Run it in a separate terminal.
 
@@ -73,7 +82,7 @@ The last two commands need a running match server and a configured model respect
 | Stage | Assistance | How it was checked |
 | --- | --- | --- |
 | Implementation | OpenAI Codex helped translate the brief into the simulator, storage, HTTP and WebSocket code, browser UI, tests and documentation. | Tests check ball arithmetic, replay order, role enforcement, scoring, rate limits and browser journeys. |
-| Runtime | Local Qwen ranks candidate commentary, answers and recap facts, and classifies chat. | A first direct-copy prompt failed on small-model output. The server now accepts bounded choices only. Tests feed it invented figures and check the stored score wins. |
+| Runtime | The hosted SmolLM2 model and optional Qwen service select phrasing or facts and classify chat. | A first direct-copy prompt failed on small-model output. The server now accepts bounded choices only. Tests feed it invented figures and check the stored score wins. |
 | Operational boundary | Code calculates all statistics, handles accounts, settles picks and orders events. | No model can write a score, run SQL, award points or change a role. |
 
 The teams, players, match engine and SVG stadium were created for this project. Inter and Barlow Condensed are served from their Fontsource packages. Dependency versions are in the lockfile. No external match feed is required.

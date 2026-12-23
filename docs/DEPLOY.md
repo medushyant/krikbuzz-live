@@ -32,7 +32,20 @@ For a second WebSocket process on the same machine, configure the same absolute 
 - Restart the service. Check that the sequence continues and a test fan can sign in again. A fresh database means the volume is misconfigured.
 - Verify disk growth, logs, API quotas, uptime and certificate expiry through 31 January. At 34,560 balls per day, leave several GB for the database, indexes, backups and logs. Use SQLite's online backup mechanism and test restoration. Do not commit a database copy.
 
-No public deployment URL has been verified in this repository. The container definitions require a Docker build and smoke test on the target host.
+## Embedded CPU model
+
+The [hosted demo](https://krikbuzz-live-u7qq.onrender.com) runs the root Dockerfile with a single Linux x64 web service. The Docker build installs the CPU runtime and downloads a pinned GGUF file. The downloader checks its SHA-256 before moving the file into place. No API key is required. An explicit remote endpoint takes precedence in the server. The separate Compose configuration uses Qwen.
+
+For a matching Linux x64 host with glibc and libgomp installed, run the following after the main npm install. The nested lockfile targets Linux x64.
+
+```sh
+npm ci --prefix inference --omit=optional --ignore-scripts
+node inference/download.js
+EMBEDDED_LLM=1 node scripts/check-model.js
+EMBEDDED_LLM=1 node src/server.js
+```
+
+Render supplies its port and external hostname. On Render, Express trusts one proxy hop by default. Override PROXY_HOPS only for a verified different network path. The free demo uses ephemeral SQLite storage. For a durable installation use a persistent volume as described above. New commits to a public Git URL may require a manual deploy. Confirm the revision under Events and test a live answer before claiming model availability.
 
 ## Distinguish a running server from a moving match
 

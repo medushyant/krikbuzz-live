@@ -31,3 +31,11 @@ Substitute `demo` for `:id`. POST bodies are JSON. The auth endpoints return a t
 3. Ask “Who is the top scorer?” Cross-check the batting table at the returned sequence. Ask “Who will win tomorrow?” and expect a refusal.
 4. Stop a configured model. Ball delivery should continue with scorebook text. A message requiring unavailable classification should receive 503. Restart inference and verify that model calls resume.
 5. Turn on wicket alerts in a supported browser. Keep the page open and wait for a wicket. Voice recognition and notifications depend on browser permissions and secure context.
+
+## Public check on 23 December 2026
+
+The [hosted web image](https://krikbuzz-live-u7qq.onrender.com) ran [revision 6210751](https://github.com/medushyant/krikbuzz-live/commit/6210751). One run from a single machine measured 50 WebSocket observers across four consecutive balls. All 200 events arrived in order, with p95 of 140 ms and a maximum of 312 ms. Replay and resumption passed. This measurement includes network time and depends on clock alignment. It cannot establish performance under larger loads.
+
+A new Chromium session on a 390 px viewport joined as a demo fan, asked for the leading scorer, loaded a cached scorecard offline and reconnected. The public snapshot showed 22 of 22 stored calls selected by the model in one sample. A separate question returned a model-selected answer for the top scorer. Local checks passed 15 server tests including the two-hub Redis relay and four browser tests with embedded inference enabled.
+
+Two failures changed the design. First, a numeric moderation prompt rejected a normal cheer. The current classifier uses labelled examples and constrained text outputs, with an independent blocklist for direct abuse. Second, the first public CPU deployment loaded its model but fell back on all 26 sampled deliveries. Reusing prompt prefixes and sending only the fields required for style selection restored model responses. Check actual stored sources as well as the readiness flag.
