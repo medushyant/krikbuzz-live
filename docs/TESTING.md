@@ -17,6 +17,12 @@ Substitute `demo` for `:id`. POST bodies are JSON. The auth endpoints return a t
 | POST /api/matches/:id/ask | Send question. Response includes answer, source and the sequence used |
 | POST /api/matches/:id/simulate | An authenticated fan receives 403. An admin advances one delivery |
 
+## Reconnecting to a match
+
+Save the last applied ball's `seq`, including wides and no-balls. Pass it once as `since`. HTTP defaults to the entire history and WebSocket defaults to live updates. At the latest sequence, HTTP returns an empty list and the socket waits for the next ball. Both routes reject repeated, malformed or future cursors with HTTP 400 before streaming. After a storage reset, fetch a fresh snapshot and reconnect from its last sequence.
+
+The [replay tests](../test/api.test.js) also stop the scorer, reopen its SQLite file and compare a full 128-ball page over HTTP and WebSocket, followed by a live no-ball and four. This tests a restart with retained storage. Free hosting can lose the file.
+
 ## Reproducible checks
 
 - `npm test` runs the scoring, auth, settlement, replay, grounding and HTTP tests. For a second hub start an isolated Redis server and use `TEST_REDIS_URL=redis://127.0.0.1:6379 npm test`. The Redis case is skipped without this variable.

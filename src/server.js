@@ -130,9 +130,15 @@ export async function createMatch({
     })
   })
   app.get(base + '/balls', async (req, res) => {
-    let seq = cursor(req.query.since ?? '0')
-    if (seq === null) reject(400, 'Use a non-negative sequence number.')
     const high = store.last()?.seq ?? 0
+    let seq = cursor(req.query.since ?? '0', high)
+    if (seq === null)
+      reject(
+        400,
+        'Use one sequence number between 0 and ' +
+          high +
+          '. Refresh the snapshot if the match reset.',
+      )
     res.type('json').write('{"balls":[')
     let first = true
     while (seq < high && !res.destroyed) {

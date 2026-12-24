@@ -113,6 +113,57 @@ test(
     )
   },
 )
+test(
+  'replay rejects ambiguous or out-of-range cursors on both transports',
+  { timeout: 5000 },
+  async (t) => {
+    const { api, subscribe } = await setup(t)
+    assert.deepEqual((await api(base + 'balls?since=1')).balls, [])
+    for (const value of ['0&since=1', '2', '', '-1', '1.5', '1e0', '9007199254740992']) {
+      await api(base + 'balls?since=' + value, null, null, 400)
+      const ws = subscribe(value)
+      await assert.rejects(once(ws, 'open'), /Unexpected server response: 400/)
+    }
+  },
+)
+
+test(
+  'a full page of missed balls survives restart and hands off to live extras',
+  { timeout: 5000 },
+  async (t) => {
+    const dir = mkdtempSync(tmpdir() + '/krik-')
+    t.after(() => rmSync(dir, { recursive: true, force: true }))
+    const file = dir + '/match.db'
+    const first = await createMatch({ file, interval: 0 })
+    const checkpoint = first.store.last().seq
+    try {
+      for (let i = 0; i < 128; i++) first.tick(i % 13 === 0 ? 'Wd' : 1)
+    } finally {
+      await first.close()
+    }
+    const { api, subscribe, tick } = await setup(t, { file })
+    const { balls } = await api(base + 'balls?since=' + checkpoint)
+    assert.equal(balls.length, 128)
+    assert.equal(balls.at(-1).seq, checkpoint + 128)
+    const ws = subscribe(checkpoint)
+    const received = []
+    const caughtUp = new Promise((resolve, reject) => {
+      ws.on('error', reject)
+      ws.on('message', (raw) => {
+        const event = JSON.parse(raw)
+        if (event.type !== 'ball') return
+        received.push(event)
+        if (event.seq === checkpoint + 130) resolve()
+      })
+    })
+    await once(ws, 'open')
+    const extra = tick('Nb')
+    const next = tick(4)
+    await caughtUp
+    assert.deepEqual(received, [...balls, extra, next])
+  },
+)
+
 test('the score stream does not wait for the model, and unsupported questions are refused', async (t) => {
   const { api, tick, store } = await setup(t)
   tick(6)

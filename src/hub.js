@@ -1,8 +1,10 @@
 import { WebSocketServer, WebSocket } from 'ws'
 import { randomUUID } from 'node:crypto'
 
-export function cursor(raw) {
-  return /^\d+$/.test(raw) && Number.isSafeInteger(+raw) ? +raw : null
+export function cursor(raw, high) {
+  if (typeof raw !== 'string' || !/^\d+$/.test(raw)) return null
+  const seq = Number(raw)
+  return Number.isSafeInteger(seq) && seq <= high ? seq : null
 }
 
 export async function createHub(server, store, redisUrl) {
@@ -68,12 +70,14 @@ export async function createHub(server, store, redisUrl) {
   server.on('upgrade', (req, socket, head) => {
     if (!URL.canParse(req.url, 'http://localhost')) return socket.destroy()
     const url = new URL(req.url, 'http://localhost')
-    const since = cursor(url.searchParams.get('since') ?? String(store.last()?.seq ?? 0))
+    const high = store.last()?.seq ?? 0
+    const values = url.searchParams.getAll('since')
+    const since = cursor(values[0] ?? String(high), high)
     if (
       url.pathname !== '/ws' ||
       url.searchParams.get('matchId') !== 'demo' ||
-      since === null ||
-      since > (store.last()?.seq ?? 0)
+      values.length > 1 ||
+      since === null
     ) {
       socket.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n')
       return
