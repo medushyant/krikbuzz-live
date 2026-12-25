@@ -1,6 +1,27 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
+test('phone signup announces the active form and can retry a service error', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await page.getByRole('button', { name: 'Create an account' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Create account' })
+  await expect(dialog).toBeVisible()
+  await page.route(
+    '**/api/auth/signup',
+    (route) =>
+      route.fulfill({ status: 503, contentType: 'text/html', body: '<h1>Unavailable</h1>' }),
+    { times: 1 },
+  )
+  const demo = dialog.getByRole('button', { name: 'Try as a demo fan' })
+  await demo.click()
+  await expect(dialog.getByRole('alert')).toContainText('Try again')
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await demo.click()
+  await expect(page.locator('#account')).toHaveText(/^Fan /)
+})
+
 test('a fan can sign up, predict, post, ask and sign out with a phone viewport', async ({
   page,
 }) => {

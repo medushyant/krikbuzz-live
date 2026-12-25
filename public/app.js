@@ -25,8 +25,10 @@ async function api(url, body) {
     body: body ? JSON.stringify(body) : undefined,
     signal: AbortSignal.timeout(12000),
   })
-  const json = await res.json()
   if (res.status === 401 && token) session(null)
+  const json = await res.json().catch(() => {
+    throw Error('The match service is unavailable. Try again in a moment.')
+  })
   if (!res.ok) throw Error(json.error || 'Request failed. Try again.')
   return json
 }

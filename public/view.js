@@ -36,7 +36,9 @@ export function controls() {
     button.ariaLabel = 'Close'
     button.innerHTML = icon('close')
     button.onclick = () => d.close()
-    d.setAttribute('aria-label', d.querySelector('h2').textContent || 'Account')
+    const heading = d.querySelector('h2')
+    if (!heading.id) heading.id = d.id + '-title'
+    d.setAttribute('aria-labelledby', heading.id)
     d.append(button)
   }
   for (const b of all('[data-open]')) b.onclick = () => $('#' + b.dataset.open).showModal()
