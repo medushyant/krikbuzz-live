@@ -50,3 +50,30 @@ Render supplies its port and external hostname. On Render, Express trusts one pr
 ## Distinguish a running server from a moving match
 
 Use `/api/health` for process liveness. The separate `/api/ready` endpoint reports the latest sequence, age in milliseconds, replica flag and model configuration flag. It returns HTTP 503 before the first score is stored or after the larger of 15 seconds and four scoring intervals without a ball. A fresh delivery restores HTTP 200. A configured model may still be unavailable, so check a completed commentary line separately.
+
+### Read-only progress smoke check
+
+A single HTTP 200 from readiness can still be a recently stopped scorer. Check that the sequence actually increases across two probes. Run this from any machine with Node.js 24; it does not create an account, advance the match, or issue model requests.
+
+```sh
+BASE_URL=http://127.0.0.1:3000 node --input-type=module <<'JS'
+import { setTimeout } from 'node:timers/promises'
+const url = new URL('/api/ready', process.env.BASE_URL)
+async function probe() {
+  const response = await fetch(url, { signal: AbortSignal.timeout(45000) })
+  if (!response.ok) throw Error(`Readiness returned ${response.status}`)
+  const state = await response.json()
+  if (state.status !== 'ready' || !Number.isSafeInteger(state.seq) || state.seq < 1) {
+    throw Error('Missing live sequence')
+  }
+  return state
+}
+const first = await probe()
+await setTimeout(8000)
+const second = await probe()
+if (second.seq <= first.seq) throw Error(`Sequence did not advance: ${first.seq} → ${second.seq}`)
+console.log(`Scorer advanced: ${first.seq} → ${second.seq}`)
+JS
+```
+
+Use the public HTTPS origin in `BASE_URL` for a hosted check. If a free host is waking up or resetting, retry after it has warmed up; a lower sequence can mean a lost ephemeral database. This smoke check confirms forward progress at the sampled times, not WebSocket delivery, data persistence or working inference. Use the separate [replay and model checks](TESTING.md#reproducible-checks) for those paths.
