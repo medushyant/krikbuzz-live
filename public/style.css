@@ -1007,3 +1007,88 @@ dialog .icon {
     font-size: 11px;
   }
 }
+
+/* Keep the score and conversation reachable through a long innings. */
+header {
+  background: linear-gradient(110deg, #0a1533, #162b5f);
+  color: white;
+  border: 0;
+}
+.brand span,
+.bar nav .active,
+.bar nav > :hover {
+  color: #8df2ce;
+}
+.bar nav {
+  color: #dae4ff;
+}
+.bar nav .active {
+  border-color: #8df2ce;
+}
+#account {
+  background: #8df2ce;
+  color: #0c2043;
+}
+#account:hover {
+  background: #b5ffdf;
+}
+.panel {
+  box-shadow: 0 5px 20px #13265a0a;
+}
+.hero {
+  box-shadow: 0 10px 25px #10295e24;
+}
+#connection.online {
+  background: #def7ec;
+  color: #126347;
+  padding: 5px 10px;
+  border-radius: 30px;
+}
+.shortcuts {
+  display: none;
+}
+@media (max-width: 780px) {
+  html {
+    scroll-padding: 12px 0 82px;
+  }
+  body {
+    padding-bottom: calc(70px + env(safe-area-inset-bottom));
+  }
+  .shortcuts {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 5;
+    background: #fff;
+    box-shadow: 0 -4px 22px #10295e14;
+    border-top: 1px solid var(--edge);
+    padding: 4px 0 calc(4px + env(safe-area-inset-bottom));
+  }
+  .shortcuts a {
+    min-height: 54px;
+    flex-direction: column;
+    font-size: 12px;
+    gap: 4px;
+    color: #36466b;
+  }
+  .shortcuts a:focus-visible,
+  .shortcuts a:hover {
+    color: var(--blue);
+    background: var(--tint);
+  }
+  .shortcuts svg {
+    color: var(--blue);
+  }
+}
+@media (max-width: 370px) {
+  .headline {
+    gap: 6px;
+  }
+  .headline h1 {
+    font-size: 18px;
+  }
+  #connection.online {
+    padding: 4px 6px;
+  }
+}

@@ -55,7 +55,7 @@
         </div>
       </section>
       <div class="columns">
-        <section class="panel board">
+        <section id="coverage" class="panel board">
           <div class="tabs">
             <button data-view="feed" aria-pressed="true">Commentary</button>
             <button data-view="card" aria-pressed="false">Scorecard</button>
@@ -75,7 +75,7 @@
           <div id="card" hidden></div>
         </section>
         <aside>
-          <section class="panel pick">
+          <section id="predict" class="panel pick">
             <div class="title">
               <h2><i data-icon="target"></i>Predict the over</h2>
               <button class="icon" data-open="rules" title="How to play" aria-label="How to play">
@@ -93,7 +93,7 @@
               ><button class="link" data-open="leaders"><i data-icon="cup"></i>Leaderboard</button>
             </div>
           </section>
-          <section class="panel community">
+          <section id="club" class="panel community">
             <div class="tabs">
               <button data-view="ask" aria-pressed="true">
                 <i data-icon="star"></i>Ask the match</button
@@ -148,6 +148,12 @@
         Simulated T10 cricket <span>·</span> Fictional teams and players <span id="mode"></span>
       </footer>
     </main>
+    <nav class="shortcuts" aria-label="Match shortcuts">
+      <a href="#main"><i data-icon="radio"></i>Live</a>
+      <a href="#predict"><i data-icon="target"></i>Predict</a>
+      <a href="#coverage"><i data-icon="star"></i>Coverage</a>
+      <a href="#club"><i data-icon="chat"></i>Ask &amp; chat</a>
+    </nav>
     <dialog id="login">
       <form id="auth">
         <h2 id="auth-title">Sign in</h2>
