@@ -234,3 +234,75 @@ export function line(el, title, body) {
   el.append(p)
   el.scrollTop = el.scrollHeight
 }
+
+// Keep the buttons in place so a new ball never steals keyboard focus.
+let chartInnings
+let pinnedOver
+export function runChart(game) {
+  const { balls, teams, oversPerInnings } = game
+  const last = balls.at(-1)
+  const innings = last.fixture + '-' + last.innings
+  if (chartInnings !== innings) {
+    pinnedOver = null
+    chartInnings = innings
+    $('#chartTeam').textContent = teams[last.innings - 1].name
+  }
+  const columns = Array.from({ length: oversPerInnings }, () => [])
+  for (const ball of balls) columns[ball.over - 1].push(ball)
+  const peak = Math.max(12, ...columns.map((over) => over.at(-1)?.overRuns ?? 0))
+  const bars = $('#bars')
+  if (bars.childElementCount !== oversPerInnings) {
+    bars.replaceChildren()
+    for (let n = 1; n <= oversPerInnings; n++) {
+      const bar = document.createElement('button')
+      bar.innerHTML =
+        '<strong></strong><span class="spoken"></span><span class="wicketMarks" aria-hidden="true"></span><span class="column"></span><span>' +
+        n +
+        '</span>'
+      bars.append(bar)
+    }
+  }
+  const selected = pinnedOver ?? last.over
+  $('#follow').disabled = pinnedOver === null
+  $('#follow').onclick = () => {
+    pinnedOver = null
+    runChart(game)
+    bars.children[last.over - 1].focus()
+  }
+  columns.forEach((over, i) => {
+    const bar = bars.children[i]
+    const runs = over.at(-1)?.overRuns
+    const wickets = over.filter((ball) => ball.wicket).length
+    bar.disabled = !over.length
+    bar.ariaPressed = String(i + 1 === selected)
+    bar.querySelector('.spoken').textContent = bar.disabled
+      ? 'Yet to bowl, over '
+      : ' runs, ' + wickets + ' wickets in over '
+    bar.firstElementChild.textContent = runs ?? ''
+    const column = bar.querySelector('.column')
+    column.style.height = ((runs ?? 0) / peak) * 70 + '%'
+    bar.querySelector('.wicketMarks').textContent = '●'.repeat(wickets)
+    bar.onclick = () => {
+      pinnedOver = i + 1
+      runChart(game)
+    }
+  })
+  const over = columns[selected - 1]
+  const end = over.at(-1)
+  const wickets = over.filter((ball) => ball.wicket).length
+  $('#selectedOver').textContent = 'Over ' + selected + ' · ' + end.bowler
+  $('#sequence').innerHTML = over.map((ball) => dot(ball.outcome)).join('')
+  $('#tally').textContent =
+    end.overRuns +
+    (end.overRuns === 1 ? ' run' : ' runs') +
+    ' · ' +
+    wickets +
+    (wickets === 1 ? ' wicket' : ' wickets') +
+    ' · ' +
+    end.score.runs +
+    '/' +
+    end.score.wickets +
+    ' after ' +
+    end.score.overs +
+    ' ov'
+}

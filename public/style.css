@@ -226,10 +226,10 @@ h1 {
   box-shadow: 0 4px 10px #1227570e;
 }
 .sky {
-  padding: 23px 31px 21px;
+  padding: 25px 31px 22px;
   background:
-    linear-gradient(90deg, #101e4a 12%, #112353 42%, #15275899 57%, #16245018 80%),
-    url(/stadium.svg) right bottom/auto 100% no-repeat;
+    linear-gradient(90deg, #081736 12%, #081736ed 32%, #08173680 49%, transparent 74%),
+    url(/stadium.webp) right 62%/77% auto no-repeat;
 }
 .eyebrow,
 .label,
@@ -268,7 +268,7 @@ h1 {
 }
 .team {
   gap: 13px;
-  min-height: 50px;
+  min-height: 53px;
 }
 .team strong {
   font-size: 21px;
@@ -285,7 +285,7 @@ h1 {
 }
 .team-score b {
   font:
-    700 36px/1 Score,
+    700 41px/1 Score,
     sans-serif;
   letter-spacing: 0.2px;
 }
@@ -298,7 +298,7 @@ h1 {
 #chase {
   font-weight: 550;
   font-size: 14px;
-  color: #dbe5ff;
+  color: #98ffdc;
   min-height: 21px;
 }
 .strip {
@@ -744,7 +744,7 @@ dialog .icon {
   .sky {
     background-position:
       center,
-      right -100px bottom;
+      right 55%;
   }
   .ballrow strong {
     display: none;
@@ -809,10 +809,11 @@ dialog .icon {
   .sky {
     background-position:
       center,
-      right -155px bottom;
+      center 55%;
     padding: 19px 20px;
     background-image:
-      linear-gradient(90deg, #101e4a 15%, #142253cf 56%, #16245040), url(/stadium.svg);
+      linear-gradient(90deg, #091936fb 2%, #091936e0 43%, #09193640), url(/stadium.webp);
+    background-size: cover;
   }
   .strip {
     padding: 12px 20px;
@@ -901,7 +902,9 @@ dialog .icon {
     padding: 17px 15px 15px;
     background-position:
       center,
-      right -215px bottom;
+      65% center;
+    background-image:
+      linear-gradient(0deg, #061636f5, #061636a6 80%, #06163670), url(/stadium.webp);
   }
   .team svg {
     width: 31px;
@@ -1090,5 +1093,135 @@ header {
   }
   #connection.online {
     padding: 4px 6px;
+  }
+}
+.team:not(.dim) .team-score b {
+  color: #fff;
+  text-shadow: 0 2px 12px #0004;
+}
+#chase,
+.team-score,
+.team strong {
+  text-shadow: 0 1px 6px #081123;
+}
+#graph {
+  padding: 22px;
+}
+.chartHead,
+#sequence {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.chartHead {
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 13px;
+}
+.chartHead h2,
+.chartHead strong {
+  color: var(--ink);
+}
+#bars {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  margin: 16px 0 8px;
+  background: repeating-linear-gradient(0deg, transparent 0 39px, var(--edge) 39px 40px);
+}
+#bars .spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+#bars button {
+  height: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: end;
+  padding: 0;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+#bars button[aria-pressed='true'] {
+  color: #184dce;
+  background: #e9f1ffc9;
+  border-radius: 9px;
+}
+#bars button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+#bars button:hover:enabled {
+  background: #edf4ff;
+}
+#bars .column {
+  width: 65%;
+  max-width: 38px;
+  flex-shrink: 0;
+  border-radius: 5px 5px 1px 1px;
+  background: #abc5fa;
+  min-height: 3px;
+}
+#bars .wicketMarks {
+  color: #b70b38;
+  font-size: 9px;
+  max-width: 100%;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+#bars button:disabled .column {
+  background: #e7ecf7;
+}
+#bars [aria-pressed='true'] .column {
+  background: linear-gradient(#4474ff, #214bc9);
+  color: #fff;
+}
+.key:before {
+  content: '●';
+  color: #b70b38;
+  margin-right: 5px;
+}
+.overRecap {
+  margin-top: 16px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+#sequence {
+  margin: 14px 0;
+}
+#follow {
+  color: var(--blue);
+  font-weight: 650;
+  padding: 4px 0;
+}
+#follow:disabled {
+  color: var(--muted);
+  opacity: 1;
+}
+@media (max-width: 540px) {
+  #coverage .tabs {
+    gap: 0;
+    padding: 0 12px;
+    justify-content: space-between;
+  }
+  #coverage .tabs button {
+    font-size: clamp(11px, 3.15vw, 14px);
+    padding-inline: 0;
+  }
+  #graph {
+    padding: 14px;
+  }
+  #sequence {
+    gap: 5px;
+  }
+  #tally {
+    font-size: 12px;
   }
 }

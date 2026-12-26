@@ -94,3 +94,27 @@ test('automated accessibility check and demo fan entry', async ({ page }) => {
   await page.getByRole('button', { name: 'Try as a demo fan' }).click()
   await expect(page.locator('#account')).toHaveText(/^Fan /)
 })
+
+test('run chart lets fans inspect an over and return to the live ball sequence', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await expect(page.locator('#connection')).toHaveText('Connected')
+  await page.getByRole('button', { name: 'Run chart' }).click()
+  const bars = page.locator('#bars button')
+  await expect(bars).toHaveCount(10)
+  await expect(page.locator('#sequence .dot').first()).toBeVisible()
+  await bars.first().click()
+  await expect(page.locator('#selectedOver')).toHaveText(/^Over 1 · /)
+  await expect(bars.first()).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'Latest over' }).click()
+  const [sequence, live, aggregate, tally] = await page.evaluate(() =>
+    ['#sequence', '#over', '#sum', '#tally'].map((s) => document.querySelector(s).textContent),
+  )
+  expect(sequence).toBe(live)
+  expect(tally).toContain(aggregate + ' ·')
+  await page.setViewportSize({ width: 320, height: 700 })
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(320)
+  const scan = await new AxeBuilder({ page }).include('#graph').analyze()
+  expect(scan.violations.map((issue) => issue.id)).toEqual([])
+})

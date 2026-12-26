@@ -6,13 +6,14 @@ Follow a simulated T10 chase, call the next over and ask the scorekeeper a quest
 
 ![Desktop view with the score, ball-by-ball calls, predictions and match questions](docs/match.png)
 
-[Phone view](docs/mobile.png) · [Architecture and trade-offs](ARCHITECTURE.md) · [Deployment](docs/DEPLOY.md) · [Test scenarios](docs/TESTING.md)
+[Phone view](docs/mobile.png) · [Run chart](docs/overs.png) · [Architecture and trade-offs](ARCHITECTURE.md) · [Deployment](docs/DEPLOY.md) · [Test scenarios](docs/TESTING.md)
 
 ## Try the live match
 
 1. Open the match in a private window. Wait for **Connected** and a new delivery. Pause commentary and watch the score continue, then resume. On a phone use **Coverage** for commentary and **Ask & chat** for questions.
-2. Ask **Who is the top scorer?** and compare the answer with the scorecard for that innings. A new delivery can change the leader. Ask **Who will win tomorrow?** to check how the app handles a question beyond the scorebook.
-3. Choose **Sign in → Try as a demo fan**. Pick a range in **Predict the over** before the first delivery of the next over. Even a wide closes that window. If the final over is underway, wait for the next innings. Check the leaderboard after settlement.
+2. Select **Run chart** to compare the overs. Pick a bar to see the bowler, each ball and the running score. **Latest over** follows the action again. The chart includes extras and resets with each innings.
+3. Ask **Who is the top scorer?** and compare the answer with the scorecard for that innings. A new delivery can change the leader. Ask **Who will win tomorrow?** to check how the app handles a question beyond the scorebook.
+4. Choose **Sign in → Try as a demo fan**. Pick a range in **Predict the over** before the first delivery of the next over. Even a wide closes that window. If the final over is underway, wait for the next innings. Check the leaderboard after settlement.
 
 [See the API contract and replay checks](docs/TESTING.md). On 27 December, 50 observers received all 200 measured updates in order. The slowest took 99 ms. [Verify the current top scorer](scripts/verify-innings.js) against the stored deliveries without signing in.
 
@@ -93,4 +94,4 @@ The last two commands need a running match server and a configured model respect
 | Runtime | The hosted SmolLM2 model and optional Qwen service select phrasing or facts and classify chat. | A first direct-copy prompt failed on small-model output. The server now accepts bounded choices only. Tests feed it invented figures and check the stored score wins. |
 | Operational boundary | Code calculates all statistics, handles accounts, settles picks and orders events. | No model can write a score, run SQL, award points or change a role. |
 
-The teams, players, match engine and SVG stadium were created for this project. Inter and Barlow Condensed are served from their Fontsource packages. Dependency versions are in the lockfile. No external match feed is required.
+The teams, players and match engine were created for this project. ImageGen produced the stadium illustration. The scoreboard and run chart are rendered separately from the actual simulation events. Inter and Barlow Condensed are served from their Fontsource packages. Dependency versions are in the lockfile. No external match feed is required.

@@ -1,11 +1,11 @@
-const version = 'krikbuzz-2'
+const version = 'krikbuzz-3'
 const files = [
   '/',
   '/app.js',
   '/view.js',
   '/style.css',
   '/icon.svg',
-  '/stadium.svg',
+  '/stadium.webp',
   '/manifest.webmanifest',
   '/fonts/inter.woff2',
   '/fonts/score.woff2',

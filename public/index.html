@@ -59,6 +59,7 @@
           <div class="tabs">
             <button data-view="feed" aria-pressed="true">Commentary</button>
             <button data-view="card" aria-pressed="false">Scorecard</button>
+            <button data-view="graph" aria-pressed="false">Run chart</button>
             <button class="phone" data-open="leaders">Ranks</button>
           </div>
           <div id="feed">
@@ -73,6 +74,21 @@
             <div id="commentary"></div>
           </div>
           <div id="card" hidden></div>
+          <section id="graph" aria-label="Runs by over" hidden>
+            <div class="chartHead">
+              <h2>Runs by over</h2>
+              <span id="chartTeam"></span>
+            </div>
+            <div id="bars" role="group" aria-label="Choose an over"></div>
+            <div class="chartHead"><span>Over number</span><span class="key">Wicket</span></div>
+            <div class="overRecap">
+              <div class="chartHead">
+                <strong id="selectedOver"></strong><button id="follow">Latest over ↗</button>
+              </div>
+              <div id="sequence"></div>
+              <p id="tally"></p>
+            </div>
+          </section>
         </section>
         <aside>
           <section id="predict" class="panel pick">

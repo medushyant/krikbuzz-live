@@ -26,7 +26,7 @@ The [replay tests](../test/api.test.js) also stop the scorer, reopen its SQLite 
 ## Reproducible checks
 
 - `npm test` runs the scoring, auth, settlement, replay, grounding and HTTP tests. For a second hub start an isolated Redis server and use `TEST_REDIS_URL=redis://127.0.0.1:6379 npm test`. The Redis case is skipped without this variable.
-- `npm run test:ui` starts a disposable in-memory server on port 3258. Chromium exercises signup, chat, prediction, keyboard dismissal, offline reload, mobile widths, demo entry and an automated accessibility scan. Test a real screen reader and microphone separately.
+- `npm run test:ui` starts a disposable in-memory server on port 3258. Chromium exercises signup, chat, prediction, keyboard dismissal, offline reload, mobile widths, demo entry, over selection, and automated accessibility scans. The run chart check compares the delivery sequence and tally with the scoreboard in the same browser frame. Test a real screen reader and microphone separately.
 - `npm run test:model` queries a running language model with known deliveries. It checks generated choices, moderation examples and a three-item recap. The test uses synthetic inputs only.
 - `npm run test:load -- http://127.0.0.1:3000` listens for four consecutive live deliveries on 50 sockets, records 200 timings, disconnects one observer and replays two missed balls before receiving another live one. It rejects duplicates, gaps and latency of one second or more. Clock skew changes the measurement.
 

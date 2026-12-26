@@ -1,4 +1,15 @@
-import { $, all, icon, controls, scoreboard, feed, scorecard, renderRank, line } from './view.js'
+import {
+  $,
+  all,
+  icon,
+  controls,
+  scoreboard,
+  runChart,
+  feed,
+  scorecard,
+  renderRank,
+  line,
+} from './view.js'
 controls()
 const base = '/api/matches/demo/'
 let game,
@@ -87,6 +98,7 @@ function draw() {
   $('#teams').dataset.seq = latest().seq
   scoreboard(game)
   scorecard(game)
+  runChart(game)
   if (!paused) feed(game.balls, filter)
   renderPicks()
   const { balls, teams, oversPerInnings, summary } = game
