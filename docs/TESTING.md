@@ -38,6 +38,24 @@ The [replay tests](../test/api.test.js) also stop the scorer, reopen its SQLite 
 4. Stop a configured model. Ball delivery should continue with scorebook text. A message requiring unavailable classification should receive 503. Restart inference and verify that model calls resume.
 5. Turn on wicket alerts in a supported browser. Keep the page open and wait for a wicket. Voice recognition and notifications depend on browser permissions and secure context.
 
+## Public check on 27 December 2026
+
+The [innings check](../scripts/verify-innings.js) reads the current snapshot, asks for the top scorer, then fetches deliveries from the start of that innings. It stops at the answer's sequence number, even when another ball arrives during inference. It independently adds batting runs, extras, wickets and legal balls and verifies each score, over and run rate. A question about the future must be refused.
+
+```sh
+node scripts/verify-innings.js https://krikbuzz-live-u7qq.onrender.com
+```
+
+At sequence 10,694, the check counted 61 runs for one wicket over 32 legal balls. Arjun Soni led with 43, matching the model-selected answer. A separate run of the fan-out script received all 200 updates on 50 connections with a 99 ms maximum and successful replay. Results vary with the network and server load.
+
+| Area | Implementation | Repeatable check |
+| --- | --- | --- |
+| Identity and roles | [Auth](../src/auth.js) and [routes](../src/server.js) | [HTTP and permissions](../test/api.test.js) |
+| Scoring, prediction locks and settlement | [Rules](../src/cricket.js) and [storage](../src/store.js) | [Scorebook](../test/cricket.test.js) and [API](../test/api.test.js) |
+| Fan-out and catch-up | [WebSocket hub](../src/hub.js) | [50 observers](../scripts/fanout.js) and [local Redis relay](../test/redis.test.js) |
+| Chat, moderation and questions | [Model choices](../src/ai.js) | [Grounding and classifier](../test/grounding.test.js) and [API](../test/api.test.js) |
+| Phone, keyboard and offline use | [Web client](../public/index.html) | [Browser tests](../e2e/match.spec.js) |
+
 ## Public check on 26 December 2026
 
 The [live match](https://krikbuzz-live-u7qq.onrender.com/) was checked against [application revision 5fc3664](https://github.com/medushyant/krikbuzz-live/commit/5fc3664). The screenshots show the [desktop match centre](match.png) and [390 px phone layout](mobile.png). A fresh browser connected as a spectator, received a top-scorer answer and fit the phone viewport without horizontal page scrolling.

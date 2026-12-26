@@ -1,6 +1,6 @@
 # Krikbuzz Live
 
-[Watch a live match](https://krikbuzz-live-u7qq.onrender.com) · [Scorer readiness](https://krikbuzz-live-u7qq.onrender.com/api/ready) · [Public test results](docs/TESTING.md#public-check-on-26-december-2026)
+[Watch a live match](https://krikbuzz-live-u7qq.onrender.com) · [Scorer readiness](https://krikbuzz-live-u7qq.onrender.com/api/ready) · [Public test results](docs/TESTING.md#public-check-on-27-december-2026)
 
 Follow a simulated T10 chase, call the next over and ask the scorekeeper a question. Mumbai Kites and Jaipur Suns play back-to-back fixtures in the `demo` match room. Every delivery has a permanent sequence number, including wides and no-balls.
 
@@ -14,7 +14,7 @@ Follow a simulated T10 chase, call the next over and ask the scorekeeper a quest
 2. Ask **Who is the top scorer?** and compare the answer with the scorecard for that innings. A new delivery can change the leader. Ask **Who will win tomorrow?** to check how the app handles a question beyond the scorebook.
 3. Choose **Sign in → Try as a demo fan**. Pick a range in **Predict the over** before the first delivery of the next over. Even a wide closes that window. If the final over is underway, wait for the next innings. Check the leaderboard after settlement.
 
-[See the API contract and replay checks](docs/TESTING.md). On 26 December, 50 observers received all 200 measured updates in order. This sample had a 100 ms p95 and 143 ms maximum.
+[See the API contract and replay checks](docs/TESTING.md). On 27 December, 50 observers received all 200 measured updates in order. The slowest took 99 ms. [Verify the current top scorer](scripts/verify-innings.js) against the stored deliveries without signing in.
 
 ## Hosted demo
 
