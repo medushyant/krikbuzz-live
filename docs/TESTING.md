@@ -38,6 +38,21 @@ The [replay tests](../test/api.test.js) also stop the scorer, reopen its SQLite 
 4. Stop a configured model. Ball delivery should continue with scorebook text. A message requiring unavailable classification should receive 503. Restart inference and verify that model calls resume.
 5. Turn on wicket alerts in a supported browser. Keep the page open and wait for a wicket. Voice recognition and notifications depend on browser permissions and secure context.
 
+## Public check on 26 December 2026
+
+The [live match](https://krikbuzz-live-u7qq.onrender.com/) was checked against [application revision 5fc3664](https://github.com/medushyant/krikbuzz-live/commit/5fc3664). The screenshots show the [desktop match centre](match.png) and [390 px phone layout](mobile.png). A fresh browser connected as a spectator, received a top-scorer answer and fit the phone viewport without horizontal page scrolling.
+
+| Check | Observed result |
+| --- | --- |
+| [WebSocket fan-out](../scripts/fanout.js) | 50 clients × 4 consecutive balls. All 200 updates arrived in order. The 95th percentile was 100 ms and the maximum was 143 ms. The disconnected observer replayed two missed balls and rejoined the live feed. |
+| Delivery history | Recounted runs from bat runs and extras, wickets and legal deliveries within each fixture and innings for sequences 1–683. Stored scores and overs agreed. The longest observed interval between consecutive balls was 2,577 ms. |
+| Grounding | All 683 sampled deliveries had commentary marked as model-selected. The leading scorer at sequence 683 agreed with the batting totals. The app declined an unsupported question about a future result. |
+| Local regression | 17 server tests passed with the optional two-hub Redis case enabled. Five Chromium tests passed, including the phone, offline and accessibility checks. |
+
+To repeat the score check, use the history endpoint above with `since=0`. Group by fixture and innings. Add extras to the team score only. A wide or no-ball advances the sequence without advancing the legal count. To verify an answer, stop counting at the sequence in the response. A later snapshot may include newer deliveries.
+
+The latency figures use the server event timestamp and the client receipt time. They depend on clock alignment, network path and the particular run. The two-hub test ran locally. The public demo uses a single instance and may lose its database on restart.
+
 ## Public check on 23 December 2026
 
 The [hosted web image](https://krikbuzz-live-u7qq.onrender.com) ran [revision 6210751](https://github.com/medushyant/krikbuzz-live/commit/6210751). One run from a single machine measured 50 WebSocket observers across four consecutive balls. All 200 events arrived in order, with p95 of 140 ms and a maximum of 312 ms. Replay and resumption passed. This measurement includes network time and depends on clock alignment. It cannot establish performance under larger loads.

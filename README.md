@@ -1,12 +1,20 @@
 # Krikbuzz Live
 
-[Watch a live match](https://krikbuzz-live-u7qq.onrender.com) · [Scorer readiness](https://krikbuzz-live-u7qq.onrender.com/api/ready) · [Public test results](docs/TESTING.md#public-check-on-23-december-2026)
+[Watch a live match](https://krikbuzz-live-u7qq.onrender.com) · [Scorer readiness](https://krikbuzz-live-u7qq.onrender.com/api/ready) · [Public test results](docs/TESTING.md#public-check-on-26-december-2026)
 
 Follow a simulated T10 chase, call the next over and ask the scorekeeper a question. Mumbai Kites and Jaipur Suns play back-to-back fixtures in the `demo` match room. Every delivery has a permanent sequence number, including wides and no-balls.
 
 ![Desktop view with the score, ball-by-ball calls, predictions and match questions](docs/match.png)
 
 [Phone view](docs/mobile.png) · [Architecture and trade-offs](ARCHITECTURE.md) · [Deployment](docs/DEPLOY.md) · [Test scenarios](docs/TESTING.md)
+
+## Try the live match
+
+1. Open the match in a private window. Wait for **Connected** and a new delivery. Pause commentary and watch the score continue, then resume. On a phone use **Coverage** for commentary and **Ask & chat** for questions.
+2. Ask **Who is the top scorer?** and compare the answer with the scorecard for that innings. A new delivery can change the leader. Ask **Who will win tomorrow?** to check how the app handles a question beyond the scorebook.
+3. Choose **Sign in → Try as a demo fan**. Pick a range in **Predict the over** before the first delivery of the next over. Even a wide closes that window. If the final over is underway, wait for the next innings. Check the leaderboard after settlement.
+
+[See the API contract and replay checks](docs/TESTING.md). On 26 December, 50 observers received all 200 measured updates in order. This sample had a 100 ms p95 and 143 ms maximum.
 
 ## Hosted demo
 
@@ -20,7 +28,7 @@ Use Node.js 24 or newer and npm. One process serves both the mobile client and A
 
 ```sh
 npm ci
-cp .env.example .env
+cp -n .env.example .env
 npm start
 ```
 
