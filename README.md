@@ -2,7 +2,7 @@
 
 [Watch a live match](https://krikbuzz-live-u7qq.onrender.com) · [Scorer readiness](https://krikbuzz-live-u7qq.onrender.com/api/ready) · [Public test results](docs/TESTING.md#public-check-on-27-december-2026)
 
-Follow a simulated T10 chase, call the next over and ask the scorekeeper a question. Mumbai Kites and Jaipur Suns play back-to-back fixtures in the `demo` match room. Every delivery has a permanent sequence number, including wides and no-balls.
+Follow a simulated T10 chase, call the next over and ask the scorekeeper a question. Mumbai Kites and Jaipur Suns play back-to-back fixtures in the `demo` match room. Every delivery gets a sequence number, including wides and no-balls.
 
 ![Desktop view with the score, ball-by-ball calls, predictions and match questions](docs/match.png)
 
@@ -88,10 +88,10 @@ The last two commands need a running match server and a configured model respect
 
 ## AI usage log
 
-| Stage | Assistance | How it was checked |
-| --- | --- | --- |
-| Implementation | OpenAI Codex helped translate the brief into the simulator, storage, HTTP and WebSocket code, browser UI, tests and documentation. | Tests check ball arithmetic, replay order, role enforcement, scoring, rate limits and browser journeys. |
-| Runtime | The hosted SmolLM2 model and optional Qwen service select phrasing or facts and classify chat. | A first direct-copy prompt failed on small-model output. The server now accepts bounded choices only. Tests feed it invented figures and check the stored score wins. |
-| Operational boundary | Code calculates all statistics, handles accounts, settles picks and orders events. | No model can write a score, run SQL, award points or change a role. |
+OpenAI Codex helped implement the simulator, backend, web client, tests and docs. ImageGen created the stadium illustration. [Checks](docs/TESTING.md) cover scoring, permissions, replay and browser flows.
 
-The teams, players and match engine were created for this project. ImageGen produced the stadium illustration. The scoreboard and run chart are rendered separately from the actual simulation events. Inter and Barlow Condensed are served from their Fontsource packages. Dependency versions are in the lockfile. No external match feed is required.
+The server computes the scores. SmolLM2 selects commentary and answers from verified options and classifies chat. A [regression test](test/grounding.test.js) supplies a made-up score of 999 and checks that the answer still reports 13/1.
+
+## Credits
+
+The teams, players and match engine were created for this project. The scoreboard and run chart use simulated deliveries. Inter and Barlow Condensed are served from their Fontsource packages. Dependency versions are in the lockfile. No external match feed is required.
