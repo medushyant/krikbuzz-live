@@ -118,3 +118,42 @@ test('run chart lets fans inspect an over and return to the live ball sequence',
   const scan = await new AxeBuilder({ page }).include('#graph').analyze()
   expect(scan.violations.map((issue) => issue.id)).toEqual([])
 })
+
+test('a rejected system alert falls back to the match page without interrupting play', async ({
+  page,
+}) => {
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.addInitScript(() => {
+    Object.defineProperty(Notification, 'permission', { get: () => 'granted' })
+    Notification.requestPermission = async () => 'granted'
+    ServiceWorkerRegistration.prototype.showNotification = async () => {
+      window.rejectedAlert = true
+      throw new DOMException('Blocked by browser', 'NotAllowedError')
+    }
+  })
+  await page.routeWebSocket(/\/ws\?matchId=demo/, (client) => {
+    const server = client.connectToServer()
+    server.onMessage((raw) => {
+      const event = JSON.parse(raw.toString())
+      if (event.type === 'ball') {
+        event.wicket = true
+        event.commentary = 'Caught at cover.'
+      }
+      client.send(JSON.stringify(event))
+    })
+  })
+  await page.goto('/')
+  await expect(page.locator('#connection')).toHaveText('Connected')
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true))
+  const bell = page.getByRole('button', { name: 'Wicket alerts' })
+  await expect(bell).toHaveAttribute('aria-pressed', 'false')
+  await bell.click()
+  await expect(page.locator('#notice')).toHaveText('Wicket! Caught at cover.', { timeout: 8000 })
+  expect(await page.evaluate(() => window.rejectedAlert)).toBe(true)
+  const seq = await page.locator('#teams').getAttribute('data-seq')
+  await bell.click()
+  await expect(page.locator('#teams')).not.toHaveAttribute('data-seq', seq, { timeout: 8000 })
+  await expect(page.locator('#notice')).toHaveText('Wicket alerts are off.')
+  expect(errors).toEqual([])
+})

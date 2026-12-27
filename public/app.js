@@ -272,13 +272,42 @@ if (Speech) {
     recognition.start()
   }
 }
-$('#alerts').onclick = async () => {
-  if (!('Notification' in window))
-    return notice('Wicket notifications are unavailable in this browser.')
-  alerts = !alerts && (await Notification.requestPermission()) === 'granted'
-  $('#alerts').classList.toggle('enabled', alerts)
-  $('#alerts').setAttribute('aria-pressed', String(alerts))
-  notice(alerts ? 'Wicket alerts are on while this page is open.' : 'Wicket alerts are off.')
+const bell = $('#alerts')
+bell.setAttribute('aria-pressed', 'false')
+bell.onclick = async () => {
+  bell.disabled = true
+  let systemAlerts = false
+  if (!alerts && 'Notification' in window && 'serviceWorker' in navigator) {
+    try {
+      systemAlerts = (await Notification.requestPermission()) === 'granted'
+    } catch {
+      // Some private browsers expose the API but reject permission requests.
+    }
+  }
+  alerts = !alerts
+  bell.disabled = false
+  bell.classList.toggle('enabled', alerts)
+  bell.setAttribute('aria-pressed', String(alerts))
+  if (!alerts) return notice('Wicket alerts are off.')
+  notice(
+    systemAlerts
+      ? 'Wicket alerts are on while this page is open.'
+      : 'Wickets will appear here while the match is open.',
+  )
+}
+async function wicketAlert(ball) {
+  try {
+    if (window.Notification?.permission === 'granted') {
+      const worker = await navigator.serviceWorker?.getRegistration()
+      if (worker?.active && alerts) {
+        await worker.showNotification('Wicket!', { body: ball.commentary, icon: '/icon.svg' })
+        return
+      }
+    }
+  } catch {
+    // A grant can expire or be denied by the OS before delivery.
+  }
+  if (alerts && connected) notice('Wicket! ' + ball.commentary)
 }
 function receive(event) {
   if (event.type === 'ball') {
@@ -287,10 +316,7 @@ function receive(event) {
     if (event.seq !== prev.seq + 1) return socket.close()
     if (event.innings !== prev.innings || event.fixture !== prev.fixture) game.balls = []
     game.balls.push(event)
-    if (event.wicket && alerts && Date.now() - event.ts < 3000)
-      navigator.serviceWorker?.ready.then((reg) =>
-        reg.showNotification('Wicket!', { body: event.commentary, icon: '/icon.svg' }),
-      )
+    if (event.wicket && alerts && Date.now() - event.ts < 3000) void wicketAlert(event)
     draw()
   } else if (event.type === 'commentary') {
     const ball = game.balls.find((b) => b.seq === event.seq)

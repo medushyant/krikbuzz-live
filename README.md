@@ -72,7 +72,7 @@ Run `npm run test:model` to check actual responses. A star on a ball marks a lin
 | Match intelligence | LLM selects grounded commentary and responses. Unknown questions are refused. Recaps select three facts after an innings |
 | Product | Mobile layout, keyboard controls, filterable commentary, pause, live status and offline scorecard |
 | Multiple processes | Optional Redis relay between two processes sharing one local SQLite file |
-| Browser extras | Voice input on supported browsers. Wicket alerts while connected, with permission. Background Web Push is not implemented |
+| Browser extras | Voice input on supported browsers. Opt in with the bell for wicket alerts while connected. If system notifications are blocked, a wicket appears on the page. Background Web Push is not implemented |
 
 ### Checks
 
